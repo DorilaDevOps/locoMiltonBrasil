@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="" type="image/jpg">
+    <title>Receita Federal - Confirmação CPF</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top bar gray - Mobile First */
+        .top-bar {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .top-bar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .brasil-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .flag {
+            width: 24px;
+            height: 16px;
+            background: linear-gradient(to bottom, #009b3a 40%, #ffd700 60%);
+            border-radius: 2px;
+        }
+
+        .nav_wrap {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            position: relative;
+        }
+
+        .menu-toggle {
+            display: block;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 5px;
+            user-select: none;
+        }
+
+        .top-nav {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 80%;
+            max-width: 300px;
+            height: 100vh;
+            background-color: rgba(16, 16, 16, 0.95);
+            backdrop-filter: blur(10px);
+            flex-direction: column;
+            padding: 60px 20px 20px;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .top-nav.active {
+            display: flex;
+        }
+
+        .top-nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .top-nav a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .accessibility-icon {
+            background-color: #1351b4;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 18px;
+        }
+
+        /* Blue navigation bar - Mobile First */
+        .nav-bar {
+            background-color: #1351b4;
+            padding: 8px 10px;
+        }
+
+        .nav-bar-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .skip-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .skip-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 11px;
+        }
+
+        .accessibility-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .accessibility-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        /* Header - Mobile First */
+        .header {
+            background: linear-gradient(135deg, #0c4da2 0%, #1565c0 100%);
+            color: white;
+            padding: 20px 10px;
+        }
+
+        .header-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 300;
+            margin-bottom: 5px;
+        }
+
+        .header-title p {
+            font-size: 12px;
+            font-weight: normal;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-search {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .search-box {
+            display: flex;
+            background: white;
+            border-radius: 3px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .search-box input {
+            border: none;
+            padding: 10px;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .search-box button {
+            background: #0c4da2;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .social-icons a {
+            color: white;
+            font-size: 24px;
+            text-decoration: none;
+        }
+
+        /* Secondary navigation - Mobile First */
+        .secondary-nav {
+            background-color: #071d41;
+            padding: 10px;
+            overflow-x: auto;
+        }
+
+        .secondary-nav-container {
+            display: flex;
+            gap: 15px;
+            min-width: max-content;
+        }
+
+        .secondary-nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .secondary-nav a:hover {
+            text-decoration: underline;
+        }
+
+        /* Main content - Mobile First */
+        .main-content {
+            padding: 20px 10px;
+            flex: 1;
+        }
+
+        .page-title {
+            color: #1351b4;
+            font-size: 18px;
+            font-weight: normal;
+            margin-bottom: 20px;
+            padding-left: 10px;
+            border-left: 4px solid #1351b4;
+            line-height: 1.4;
+        }
+
+        .info-table {
+            background-color: #e8e8e8;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            flex-direction: column;
+            padding: 12px 0;
+            border-bottom: 1px solid #ccc;
+            gap: 5px;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #333;
+            font-size: 13px;
+        }
+
+        .info-value {
+            color: #333;
+            word-break: break-word;
+        }
+
+        .confirmation-text {
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+            color: #333;
+            padding: 0 10px;
+        }
+
+        .action-links {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .action-links a {
+            color: #1351b4;
+            text-decoration: none;
+            display: block;
+            margin: 15px 0;
+            font-size: 16px;
+        }
+
+        .action-links a:hover {
+            text-decoration: underline;
+        }
+
+        .print-button {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .print-button a {
+            color: #1351b4;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .back-to-top {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .back-to-top a {
+            color: #666;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        /* Footer - Mobile First */
+        .footer {
+            background-color: #1351b4;
+            padding: 1rem .5rem;
+            margin-top: auto;
+			display: grid;
+			grid-template-columns: 1fr 2fr;
+			gap: 1rem;
+        }
+
+        .footer-container {
+            <!-- margin-bottom: 20px; -->
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .footer-circle {
+            width: 50px;
+            height: 50px;
+            background-color: #ffd700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #1351b4;
+            flex-shrink: 0;
+        }
+
+        .footer-text {
+            color: white;
+            font-size: 14px;
+        }
+
+        .footer-text strong {
+            display: block;
+            font-size: 16px;
+        }
+
+        .footerderechos {
+			display: flex;
+			flex-direction: column;
+            align-items: flex-end;
+			justify-content: space-around;
+            color: white;
+            font-size: .7em;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* Tablet styles (min-width: 768px) */
+        @media (min-width: 768px) {
+            .top-bar-container,
+            .nav-bar-container,
+            .header-container,
+            .secondary-nav-container,
+            .main-content {
+                max-width: 720px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            /* Hide menu toggle, show nav links directly */
+            .menu-toggle {
+                 display: none; 
+            }
+
+            .top-nav {
+                display: flex;
+                position: static;
+                width: auto;
+                max-width: none;
+                height: auto;
+                background-color: transparent;
+                backdrop-filter: none;
+                flex-direction: row;
+                padding: 0;
+                z-index: auto;
+                overflow-y: visible;
+                gap: 20px;
+                flex-wrap: wrap;
+            }
+
+            .top-nav a {
+                color: #333;
+                font-size: 13px;
+                padding: 0;
+                border-bottom: none;
+            }
+
+            .top-nav a:hover {
+                background-color: transparent;
+                text-decoration: underline;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .header-title h1 {
+                font-size: 36px;
+            }
+
+            .info-row {
+                flex-direction: row;
+                gap: 20px;
+            }
+
+            .info-label {
+                min-width: 200px;
+                flex-shrink: 0;
+            }
+
+            .nav-bar-container {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+        }
+
+        /* Desktop styles (min-width: 1024px) */
+        @media (min-width: 1024px) {
+            .top-bar-container,
+            .nav-bar-container,
+            .header-container,
+            .secondary-nav-container,
+            .main-content,
+            .footer-container {
+                max-width: 1200px;
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            
+
+            .menu-toggle:hover {
+                color: red;
+            }
+
+            .header-container {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .header-title h1 {
+                font-size: 42px;
+            }
+
+            .header-title p {
+                font-size: 14px;
+            }
+
+            .header-search {
+                align-items: flex-end;
+            }
+
+            .search-box {
+                width: 300px;
+            }
+
+            .search-box input {
+                padding: 8px 15px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .secondary-nav-container {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .secondary-nav a {
+                font-size: 13px;
+            }
+
+            .print-button {
+                text-align: right;
+            }
+
+            .back-to-top {
+                text-align: right;
+            }
+
+            .action-links {
+                margin: 25px 0;
+            }
+
+            .footerderechos {
+                text-align: right;
+            }
+        }
+
+        /* Overlay for mobile menu */
+        .menu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .menu-overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top bar -->
+    <div class="top-bar">
+        <div class="top-bar-container">
+            <div class="brasil-logo">
+                <div class="flag"></div>
+                <span>BRASIL</span>
+            </div>
+            <div class="nav_wrap">
+                <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+                <nav class="top-nav" id="topNav">
+                    <a href="#" onclick="toggleMenu()">Simplifique!</a>
+                    <a href="#" onclick="toggleMenu()">Comunica BR</a>
+                    <a href="#" onclick="toggleMenu()">Participe</a>
+                    <a href="#" onclick="toggleMenu()">Acesso à informação</a>
+                    <a href="#" onclick="toggleMenu()">Legislação</a>
+                    <a href="#" onclick="toggleMenu()">Canais</a>
+                </nav>
+                <div id="acces">
+                    <span class="accessibility-icon">♿</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu overlay -->
+    <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+
+    <!-- Navigation bar -->
+    <div class="nav-bar">
+        <div class="nav-bar-container">
+            <div class="skip-links">
+                <a href="#content">Ir para o conteúdo ⌨</a>
+                <a href="#menu">Ir para o menu ⌨</a>
+                <a href="#search">Ir para a busca ⌨</a>
+                <a href="#footer">Ir para o rodapé ⌨</a>
+            </div>
+            <div class="accessibility-links">
+                <a href="#">ACESSIBILIDADE</a>
+                <a href="#">ALTO CONTRASTE</a>
+                <a href="#">MAPA DO SITE</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="header-title">
+                <h1>Receita Federal</h1>
+                <p>MINISTÉRIO DA ECONOMIA</p>
+            </div>
+            <div class="header-search">
+                <div class="search-box">
+                    <input type="text" placeholder="Procurando por louco solto 😵‍💫">
+                    <button>🔍</button>
+                </div>
+                <div class="social-icons">
+                    <a href="#">💊</a>
+                    <a href="#">▶️</a>
+                    <a href="#">f</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Secondary navigation -->
+    <nav class="secondary-nav">
+        <div class="secondary-nav-container">
+            <a href="#">Perguntas Frequentes</a>
+            <a href="#">Contato</a>
+            <a href="#">Serviços</a>
+            <a href="#">Dados Abertos</a>
+            <a href="#">Área de Imprensa</a>
+            <a href="#">Onde Encontro</a>
+            <a href="#">Avisos</a>
+            <a href="#">English</a>
+            <a href="#">Español</a>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="main-content" id="content">
+        <h2 class="page-title">Confirmação da Autenticidade do Comprovante de Inscrição ou de Situação Cadastral no CPF</h2>
+
+        <div class="info-table">
+            <div class="info-row">
+                <div class="info-label">Número do CPF:</div>
+                <div class="info-value">128.722.681-70</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Nome:</div>
+                <div class="info-value">LOCO MILTON HUMBERTO GONZALEZ MOLINA</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Situação Cadastral:</div>
+                <div class="info-value" style="text-transform:uppercase; color:red">LGBTQIA+</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Código de Controle:</div>
+                <div class="info-value">C87F.4829.C7A6.32E4</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Para que serve?</div>
+                <div class="info-value" style="text-transform:uppercase; color:red">Tenha cuidado, não consumir</div>
+            </div>
+        </div>
+
+        <p class="confirmation-text">
+            A Secretaria da Receita Federal do Brasil confirma a autenticidade do comprovante.
+        </p>
+
+        <div class="action-links">
+            <a href="#">Nova Consulta</a>
+            <a href="#">Avaliação do Serviço</a>
+        </div>
+
+        <div class="print-button">
+            <a href="#" onclick="window.print(); return false;">🖨️ Preparar Página para Impressão</a>
+        </div>
+
+        <div class="back-to-top">
+            <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;">🧉 Voltar para o topo</a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" id="footer">
+        <div class="footer-container">
+            <div class="footer-logo">
+                <div class="footer-circle">🌀</div>
+                <div class="footer-text">
+                    <strong>Acesso à</strong>
+                    Informação
+                </div>
+            </div>
+        </div>
+        <div class="footerderechos">
+            <p>© <span id="year"></span> Kikiriya DevOps </p>
+			<p>Todos los derechos reservados.</p>
+            <p>Hecho con 🛵</p>
+        </div>
+    </footer>
+
+    <script>
+        // Set current year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Toggle mobile menu
+        function toggleMenu() {
+            const nav = document.getElementById('topNav');
+            const overlay = document.getElementById('menuOverlay');
+            nav.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const nav = document.getElementById('topNav');
+            const toggle = document.querySelector('.menu-toggle');
+            const overlay = document.getElementById('menuOverlay');
+            
+            if (!nav.contains(event.target) && !toggle.contains(event.target) && nav.classList.contains('active')) {
+                nav.classList.remove('active');
+                overlay.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
